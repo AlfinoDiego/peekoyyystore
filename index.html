@@ -1,0 +1,89 @@
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex><meta name=referrer content=no-referrer><title>PeekKos · Admin</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui;color:#163631;background:#f3f5f0}header,main{max-width:980px;margin:auto;padding:18px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font-size:21px;font-weight:800;letter-spacing:-1px}small,p{color:#61736e;font-size:13px}small{letter-spacing:.06em;font-weight:700}h1,h2,p{margin:0 0 12px}h1{font-size:26px;letter-spacing:-1px}h2{font-size:19px}section,dialog{border:1px solid #dce4db;background:white;border-radius:22px;padding:22px;box-shadow:0 6px 20px #25473907}#login{max-width:410px;margin:6vh auto;overflow:hidden}.hero{background:#103f39;color:white;margin:-22px -22px 22px;padding:28px 22px 0}.hero small{color:#d4f681}.hero svg{display:block;width:100%;margin-top:20px}label{display:block;font-weight:600;font-size:14px;margin:15px 0}input,select,button{font:inherit;font-size:16px;border-radius:12px;border:1px solid #d7dfda;width:100%;padding:12px;background:white;color:inherit;min-width:0}input,select{margin-top:6px;font-weight:400}button{cursor:pointer;background:#164f43;color:white;font-weight:650;border:none}button:disabled{opacity:.55}button.alt{background:#e5ede6;color:#215349;width:auto;font-size:14px}button.red{color:#a32d28;background:#fff2ee;font-size:14px;margin-top:10px}.grid{display:grid;grid-template-columns:4fr 5fr;gap:16px;align-items:start}.lime{background:#dafa8e;color:#163631}article{border-top:1px solid #e4e9e4;padding:16px 0;overflow-wrap:anywhere}details{margin-top:6px;color:#536861;font-size:13px}summary{cursor:pointer}b{font-size:14px}em{font-style:normal;background:#edf1ef;border-radius:30px;padding:5px 10px;font-size:12px}em.active{background:#dcf6be}#msg:not(:empty){position:sticky;top:6px;background:#ffe7dc;padding:12px;border-radius:12px;margin-bottom:12px;z-index:2}dialog{width:min(92%,410px);color:inherit;overflow-wrap:anywhere}dialog::backdrop{background:#071e1bb0}code{display:block;padding:16px;background:#eff6dc;font-size:18px;user-select:all;margin:12px 0}#list{margin-top:16px;max-height:65vh;overflow:auto}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#164f43}#offer{background:#f3f6ed;padding:12px;border-radius:10px}button+button{margin-top:10px}.row select{width:44%}header span{display:flex;align-items:center;gap:8px}#logout{margin:0}@media(max-width:720px){.grid{grid-template-columns:1fr}main{padding:8px 12px}section{padding:18px}.hero{margin:-18px -18px 18px}}
+</style>
+<header><span><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#174c41"/><path fill="#dafa8e" d="M7 14L16 6L25 14V25H19V17H13V25H7Z"/></svg>PeekKos <small>ADMIN</small></span><button hidden class=alt id=logout>Keluar</button></header>
+<main><div role=alert id=msg></div>
+<section id=login><div class=hero><small>PEEKKOS / AKSES ADMIN</small><h1>Kelola kode hadiah</h1>
+<svg viewBox="0 0 340 94" aria-hidden="true"><circle cx="260" cy="41" r="35" fill="#dafa8e"/><path fill="#387061" d="M0 94V70L62 51V94M249 94V60L310 45L340 60V94"/><path fill="#f6efda" d="M38 94V32L178 4L225 23V94"/><path fill="#aac3ae" d="M178 4L225 23V94H178"/><path stroke="#164f43" stroke-width="18" stroke-dasharray="17 11" d="M51 53L171 31M51 84L171 70"/><path stroke="#dafa8e" stroke-width="5" d="M26 63L181 39L233 53"/><path stroke="#8ac690" stroke-width="5" fill="none" d="M295 94Q298 66 290 36Q278 23 261 41Q273 17 290 36Q300 12 322 27Q303 23 290 36Q307 26 319 48"/></svg></div>
+<form id=auth><label>Email admin<input type=email id=email autocomplete=username required></label><label>Kata sandi<input type=password id=pass autocomplete=current-password required></label><button>Masuk</button></form><p style="margin:16px 0 0">Sesi berakhir saat halaman dimuat ulang.</p></section>
+<div hidden id=panel><div class=grid><section><small>01 / PENERBITAN</small><h2>Buat kode</h2>
+<form id=issue><label>Paket<select id=pkg><option value=PP120>120 PeekPoint</option><option value=VIP>Dunia VIP</option><option value=SULTAN>VIP Sultan</option><option value=CUSTOM>Poin khusus</option></select></label>
+<p id=offer></p><label hidden id=extra>Jumlah PeekPoint<input id=qty type=number min=1 max=1000000 required disabled></label>
+<label>ID transaksi Saweria<input id=receipt maxlength=128 required pattern=".*\S.*" autocomplete=off></label>
+<label>UID pemain (opsional)<input id=uid placeholder="UUID akun pemain" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"></label>
+<p>Tanpa UID, siapa pun yang punya kode bisa menukarnya sekali.</p>
+<label><input required type=checkbox> Transaksi dan nominal sudah saya cek di dashboard Saweria.</label><button>Generate kode</button></form></section>
+<section><small>02 / TRANSAKSI</small><div class=row><h2>Riwayat kode</h2><button class=alt id=refresh>Perbarui</button></div><div class=row><input type=search placeholder="Cari ID atau UID" aria-label="Cari transaksi" id=search><select id=filter aria-label=Status><option>Semua</option><option>Aktif</option><option>Terpakai</option><option>Dibatalkan</option></select></div><div id=list></div></section></div></div>
+<dialog id=result><h2>Kode berhasil dibuat</h2><p id=note></p><code id=code></code><p>Kode hanya tampil sekali. Simpan sebelum menutup halaman.</p><button id=copy>Salin kode</button><button class=lime id=done>Sudah disimpan</button></dialog></main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id), val=id=>el(id).value.trim(), put=(id,t)=>el(id).textContent=t
+const url='https://atjxggcqcpgggcziwstf.supabase.co',key='sb_publishable_c1pm2wa1vLyiYg9HUVqHbg_MLl3nON-'
+let token='',rows=[],busy=false
+const prices={PP120:'Rp50.000 · 120 PeekPoint',VIP:'Rp70.000 · Dunia VIP',SULTAN:'Rp120.000 · Dunia VIP + Rp50 juta game + 100 PP',CUSTOM:'Poin khusus admin'}
+function offer(){const custom=val('pkg')==='CUSTOM';el('extra').hidden=el('qty').disabled=!custom;put('offer',prices[val('pkg')])}
+el('pkg').onchange=offer;offer()
+async function api(path,data={},auth=false){
+ const headers={apikey:key,'Content-Type':'application/json'}
+ if(!auth)headers.Authorization='Bearer '+token
+ const r=await fetch(url+(auth?'/auth/v1/':'/rest/v1/rpc/')+path,{method:'POST',headers,body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
+ const x=await r.json().catch(()=>null)
+ if(!r.ok)throw Error(x?.code==='23505'?'ID transaksi sudah digunakan. Cek riwayat.':x?.code==='23503'?'UID pemain tidak ditemukan.':r.status===401?'Sesi atau kunci aplikasi tidak valid. Masuk ulang.':auth?'Login gagal. Cek email, kata sandi, dan status akun.':'Permintaan gagal. Cek akses admin dan SQL tahap 2. Periksa riwayat sebelum mencoba lagi.')
+ return x
+}
+async function run(fn){
+ if(busy)return
+ busy=true;put('msg','')
+ const controls=document.querySelectorAll('button:not(dialog button),#issue input:enabled,#pkg')
+ controls.forEach(b=>b.disabled=true)
+ try{await fn()}catch(e){put('msg',e.name==='Error'?e.message:'Koneksi terganggu. Perbarui riwayat sebelum mencoba lagi.');window.scrollTo(0,0)}
+ finally{controls.forEach(b=>b.disabled=false);offer();busy=false}
+}
+function add(p,tag,t,cls=''){let a=document.createElement(tag);a.textContent=t;a.className=cls;p.append(a);return a}
+function draw(){
+ const list=el('list');list.replaceChildren()
+ for(const r of rows){
+ const status=r.cancelled?'Dibatalkan':r.used_at?'Terpakai':'Aktif'
+ if(val('filter')!=='Semua'&&val('filter')!==status)continue
+ if(![r.receipt,r.target,r.used_by].join(' ').toLowerCase().includes(val('search').toLowerCase()))continue
+ const a=add(list,'article',''),top=add(a,'div','','row')
+ add(top,'b',r.package==='CUSTOM'?r.points+' PP':({VIP:'Dunia VIP',PP120:'120 PeekPoint',SULTAN:'VIP Sultan'})[r.package])
+ add(top,'em',status,status==='Aktif'?'active':'')
+ const d=add(a,'details','');add(d,'summary',r.receipt+' · '+new Date(r.issued_at).toLocaleDateString('id-ID'))
+ add(d,'div','Target • '+(r.target||'Bebas'))
+ if(r.used_at)add(d,'div','Penukar • '+r.used_by+' · '+new Date(r.used_at).toLocaleString('id-ID'))
+ if(status==='Aktif')add(d,'button','Batalkan kode','red').onclick=()=>run(async()=>{
+ if(!confirm('Batalkan kode transaksi '+r.receipt+' secara permanen? ID ini tidak bisa dipakai ulang.'))return
+ if(!await api('peek_cancel',{p_receipt:r.receipt}))put('msg','Kode sudah tidak aktif.')
+ await load()})
+ }
+ if(!list.children.length)add(list,'p','Tidak ada transaksi yang cocok.')
+}
+async function load(){
+ let data=[]
+ for(;;){const page=await api('peek_history?limit=500&offset='+data.length+'&order=issued_at.desc,receipt.asc')
+ data.push(...page);if(page.length<500)break}
+ rows=data;draw()
+}
+el('auth').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const login=await api('token?grant_type=password',{email:val('email'),password:el('pass').value},true)
+ el('pass').value='';token=login.access_token
+ if(login.user.id!=='cad5c0e5-3c27-4a86-81bf-46a44c3f930e'){token='';throw Error('Akun ini bukan admin PeekKos.')}
+ await load();el('login').hidden=true;el('panel').hidden=el('logout').hidden=false
+})}
+el('refresh').onclick=()=>run(load);el('search').oninput=el('filter').onchange=draw
+el('logout').onclick=()=>{fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{});location.reload()}
+el('issue').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const pkg=val('pkg'),receipt=val('receipt'),target=val('uid'),custom=pkg==='CUSTOM'?Number(val('qty')):null
+ const note=(custom?custom+' PP':prices[pkg])+' · '+receipt+' · '+(target||'Tanpa batasan UID')
+ if(!confirm('Terbitkan kode?\n'+note))return
+ const code=await api('peek_generate',{p_package:pkg,p_receipt:receipt,p_target:target||null,p_custom:custom})
+ if(!code)throw Error('Cek riwayat transaksi.')
+ put('note',note);put('code',code);put('copy','Salin kode');el('result').showModal()
+ el('issue').reset();await load()
+})}
+el('result').oncancel=e=>e.preventDefault()
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('code').textContent);put('copy','Tersalin ✓')}catch{put('copy','Tekan lama kode untuk menyalin')}}
+el('done').onclick=()=>{if(confirm('Kode sudah disimpan? Kode tidak bisa dilihat lagi.')){el('result').close();put('code','')}}
+</script></html>
